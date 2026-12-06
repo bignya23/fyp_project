@@ -1,0 +1,133 @@
+{
+  "input_image": "/home/hirock/Desktop/FYP/codes/output/frame_node100_dist5.0m_noise5.0_phase0px_seed42.png",
+  "status": "LOCKED",
+  "node_id": 100,
+  "node_id_bits": "01100100",
+  "received_crc_bits": "1010",
+  "crc_valid": true,
+  "packet_bits": "10101010011001001010",
+  "preamble_offset": 35,
+  "stripe_width_px": 3.0,
+  "estimated_distance_m": 5.660377358490566,
+  "roi_bbox": [
+    932,
+    515,
+    57,
+    53
+  ],
+  "roi_size": {
+    "width": 35,
+    "height": 53
+  },
+  "latency_ms": 11.718443001882406,
+  "binary_stream": "11100000111110000011000001110011100111001110011100111",
+  "run_length_segments": [
+    {
+      "start": 0,
+      "end": 2,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 3,
+      "end": 7,
+      "length": 5,
+      "value": 0
+    },
+    {
+      "start": 8,
+      "end": 12,
+      "length": 5,
+      "value": 1
+    },
+    {
+      "start": 13,
+      "end": 17,
+      "length": 5,
+      "value": 0
+    },
+    {
+      "start": 18,
+      "end": 19,
+      "length": 2,
+      "value": 1
+    },
+    {
+      "start": 20,
+      "end": 24,
+      "length": 5,
+      "value": 0
+    },
+    {
+      "start": 25,
+      "end": 27,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 28,
+      "end": 29,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 30,
+      "end": 32,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 33,
+      "end": 34,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 35,
+      "end": 37,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 38,
+      "end": 39,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 40,
+      "end": 42,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 43,
+      "end": 44,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 45,
+      "end": 47,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 48,
+      "end": 49,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 50,
+      "end": 52,
+      "length": 3,
+      "value": 1
+    }
+  ],
+  "settings": {
+    "poly_degree": 2,
+    "eva_window": 20,
+    "detrending": true
+  }
+}

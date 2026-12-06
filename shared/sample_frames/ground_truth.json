@@ -14,7 +14,7 @@
       "preamble": "10101010",
       "node_id_bits": "01101001",
       "crc_bits": "1110",
-      "pixels_per_bit": 16.0,
+      "pixels_per_bit": 2.5,
       "description": "Clean close-range frame, Node 105 @ 3m. LED ~100px diameter.",
       "seed": 42
     },
@@ -27,13 +27,13 @@
       "noise_level_sigma": 5.0,
       "phase_shift_px": 0,
       "unmodulated_mode": false,
-      "valid_packet": true,
+      "valid_packet": false,
       "packet_bits": "10101010011010011110",
       "preamble": "10101010",
       "node_id_bits": "01101001",
       "crc_bits": "1110",
-      "pixels_per_bit": 16.0,
-      "description": "Clean medium-range frame, Node 105 @ 10m. LED ~30px diameter.",
+      "pixels_per_bit": 2.5,
+      "description": "Out-of-range medium frame, Node 105 @ 10m. LED ~30px (< 50px packet width); must reject.",
       "seed": 42
     },
     {
@@ -45,13 +45,13 @@
       "noise_level_sigma": 5.0,
       "phase_shift_px": 0,
       "unmodulated_mode": false,
-      "valid_packet": true,
+      "valid_packet": false,
       "packet_bits": "10101010011010011110",
       "preamble": "10101010",
       "node_id_bits": "01101001",
       "crc_bits": "1110",
-      "pixels_per_bit": 16.0,
-      "description": "Clean far-range frame, Node 105 @ 18m. LED ~16px diameter.",
+      "pixels_per_bit": 2.5,
+      "description": "Out-of-range far frame, Node 105 @ 18m. LED ~16.7px (< 50px packet width); must reject.",
       "seed": 42
     },
     {
@@ -68,7 +68,7 @@
       "preamble": "10101010",
       "node_id_bits": "11010000",
       "crc_bits": "0111",
-      "pixels_per_bit": 16.0,
+      "pixels_per_bit": 2.5,
       "description": "Clean close-range frame, Node 208 @ 3m.",
       "seed": 99
     },
@@ -81,13 +81,13 @@
       "noise_level_sigma": 5.0,
       "phase_shift_px": 0,
       "unmodulated_mode": false,
-      "valid_packet": true,
+      "valid_packet": false,
       "packet_bits": "10101010110100000111",
       "preamble": "10101010",
       "node_id_bits": "11010000",
       "crc_bits": "0111",
-      "pixels_per_bit": 16.0,
-      "description": "Clean medium-range frame, Node 208 @ 10m.",
+      "pixels_per_bit": 2.5,
+      "description": "Out-of-range medium frame, Node 208 @ 10m. LED ~30px (< 50px packet width); must reject.",
       "seed": 99
     },
     {
@@ -99,13 +99,13 @@
       "noise_level_sigma": 5.0,
       "phase_shift_px": 0,
       "unmodulated_mode": false,
-      "valid_packet": true,
+      "valid_packet": false,
       "packet_bits": "10101010110100000111",
       "preamble": "10101010",
       "node_id_bits": "11010000",
       "crc_bits": "0111",
-      "pixels_per_bit": 16.0,
-      "description": "Clean far-range frame, Node 208 @ 18m.",
+      "pixels_per_bit": 2.5,
+      "description": "Out-of-range far frame, Node 208 @ 18m. LED ~16.7px (< 50px packet width); must reject.",
       "seed": 99
     },
     {
@@ -122,7 +122,7 @@
       "preamble": "10101010",
       "node_id_bits": "01101001",
       "crc_bits": "1110",
-      "pixels_per_bit": 16.0,
+      "pixels_per_bit": 2.5,
       "description": "High-noise frame, Node 105 @ 5m, sigma=30. Tests demodulator SNR robustness.",
       "seed": 7
     },
@@ -140,7 +140,7 @@
       "preamble": "10101010",
       "node_id_bits": "01101001",
       "crc_bits": "1110",
-      "pixels_per_bit": 16.0,
+      "pixels_per_bit": 2.5,
       "description": "Phase-shifted frame, Node 105 @ 5m, phase=80px. Simulates async frame start.",
       "seed": 7
     },
@@ -158,7 +158,7 @@
       "preamble": "N/A",
       "node_id_bits": "N/A",
       "crc_bits": "N/A",
-      "pixels_per_bit": 16.0,
+      "pixels_per_bit": 2.5,
       "description": "Unmodulated headlight / streetlamp. No OCC stripes. valid_packet=False.",
       "seed": 7
     }

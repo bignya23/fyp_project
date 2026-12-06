@@ -1,0 +1,97 @@
+{
+  "input_image": "/home/hirock/Desktop/FYP/codes/output/frame_node100_dist8.0m_noise5.0_phase0px_seed42.png",
+  "status": "OUT_OF_RANGE",
+  "node_id": null,
+  "node_id_bits": "",
+  "received_crc_bits": "",
+  "crc_valid": false,
+  "packet_bits": "",
+  "preamble_offset": -1,
+  "stripe_width_px": 3.0,
+  "estimated_distance_m": 8.571428571428571,
+  "roi_bbox": [
+    943,
+    523,
+    35,
+    35
+  ],
+  "roi_size": {
+    "width": 21,
+    "height": 35
+  },
+  "latency_ms": 7.76437700187671,
+  "binary_stream": "11111000001100000111001110011100111",
+  "run_length_segments": [
+    {
+      "start": 0,
+      "end": 4,
+      "length": 5,
+      "value": 1
+    },
+    {
+      "start": 5,
+      "end": 9,
+      "length": 5,
+      "value": 0
+    },
+    {
+      "start": 10,
+      "end": 11,
+      "length": 2,
+      "value": 1
+    },
+    {
+      "start": 12,
+      "end": 16,
+      "length": 5,
+      "value": 0
+    },
+    {
+      "start": 17,
+      "end": 19,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 20,
+      "end": 21,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 22,
+      "end": 24,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 25,
+      "end": 26,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 27,
+      "end": 29,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 30,
+      "end": 31,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 32,
+      "end": 34,
+      "length": 3,
+      "value": 1
+    }
+  ],
+  "settings": {
+    "poly_degree": 2,
+    "eva_window": 20,
+    "detrending": true
+  }
+}

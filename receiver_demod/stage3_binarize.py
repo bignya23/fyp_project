@@ -55,11 +55,20 @@ def baseline_and_binarize(
     y_idx = np.arange(n, dtype=np.float64)
 
     if enable_detrending:
-        # 1. Polynomial baseline estimation
+        # 1. Asymmetric iterative polynomial envelope estimation
+        # Tracks smooth upper and lower intensity envelopes independently of bit duty cycle.
+        sig_f64 = signal.astype(np.float64)
+        deg = min(poly_degree, max(n - 1, 1))
         try:
-            deg = min(poly_degree, max(n - 1, 1))
-            coeffs = np.polyfit(y_idx, signal.astype(np.float64), deg)
-            baseline_curve = np.polyval(coeffs, y_idx).astype(np.float32)
+            init_fit = np.polyval(np.polyfit(y_idx, sig_f64, deg), y_idx)
+            upper_env = init_fit.copy()
+            lower_env = init_fit.copy()
+            for _ in range(8):
+                w_up = np.where(sig_f64 >= upper_env, 1.0, 0.02)
+                upper_env = np.polyval(np.polyfit(y_idx, sig_f64, deg, w=w_up), y_idx)
+                w_lo = np.where(sig_f64 <= lower_env, 1.0, 0.02)
+                lower_env = np.polyval(np.polyfit(y_idx, sig_f64, deg, w=w_lo), y_idx)
+            baseline_curve = (0.5 * (upper_env + lower_env)).astype(np.float32)
         except Exception:
             w_ma = max(int(n * 0.35), 3) | 1
             baseline_curve = np.convolve(signal, np.ones(w_ma) / w_ma, mode="same").astype(np.float32)
@@ -67,23 +76,10 @@ def baseline_and_binarize(
         # 2. Baseline subtraction (detrending)
         detrended_signal = (signal - baseline_curve).astype(np.float32)
 
-        # 3. Extreme Value Averaging (EVA) sliding-window thresholding
-        win = max(min(eva_window, n), 3)
-        half_w = win // 2
+        # 3. Zero-crossing threshold on the midpoint-centered waveform
+        threshold_curve = np.zeros(n, dtype=np.float32)
 
-        local_max = np.zeros(n, dtype=np.float32)
-        local_min = np.zeros(n, dtype=np.float32)
-
-        for i in range(n):
-            lo = max(0, i - half_w)
-            hi = min(n, i + half_w + 1)
-            chunk = detrended_signal[lo:hi]
-            local_max[i] = chunk.max()
-            local_min[i] = chunk.min()
-
-        threshold_curve = ((local_max + local_min) * 0.5).astype(np.float32)
-
-        # 4. Adaptive binarization into square wave
+        # 4. Binarization into square wave
         binary_array = (detrended_signal >= threshold_curve).astype(np.int8)
     else:
         # Ablation mode: raw global mean thresholding without baseline removal

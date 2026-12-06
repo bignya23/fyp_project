@@ -40,13 +40,13 @@
   },
   "led_specs": {
     "physical_diameter_m": 0.25,
-    "led_modulation_freq_hz": 2500,
+    "led_modulation_freq_hz": 16000,
     "row_readout_time_us": 25.0,
-    "pixels_per_bit_baseline": 8,
-    "pixels_per_bit_formula": "1 / (2 * f_led * t_row_s) = 1 / (2 * 2500 * 25e-6) = 8 rows/bit",
+    "pixels_per_bit_baseline": 2.5,
+    "pixels_per_bit_formula": "1 / (f_led * t_row_s) = 1 / (16000 * 25e-6) = 2.5 rows/bit",
     "ook_high_state": 1.0,
     "ook_low_state": 0.1,
-    "description": "Physical LED emitter parameters. At baseline f_led=2500Hz, t_row=25us: pixels_per_bit=8, safely above 2-pixel Nyquist limit."
+    "description": "Physical LED emitter parameters. At baseline f_led=16000Hz, t_row=25us: pixels_per_bit=2.5 (50px per 20-bit packet), safely above 2-pixel Nyquist limit."
   },
   "camera_and_optical_specs": {
     "frame_resolution": {
@@ -74,10 +74,10 @@
     },
     "modulation": {
       "type": "OOK",
-      "symbol_rate_hz": 2500,
-      "min_stripe_height_px": 8,
+      "symbol_rate_hz": 16000,
+      "min_stripe_height_px": 2.5,
       "nyquist_min_px": 2,
-      "description": "On-Off Keying. At 2500Hz modulation and 25us row time: 8 pixel rows per bit symbol."
+      "description": "On-Off Keying. At 16000Hz modulation and 25us row time: 2.5 pixel rows per bit symbol (50 px per 20-bit packet)."
     }
   },
   "ipc": {

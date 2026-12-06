@@ -17,10 +17,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from receiver_demod.demodulator import OCCDemodulator
-from receiver_demod.stage1_roi import extract_roi
-from receiver_demod.stage2_waveform import extract_waveform
-from receiver_demod.stage3_binarize import baseline_and_binarize
-from receiver_demod.stage4_decoder import decode_packet
 
 
 def parse_args() -> argparse.Namespace:
@@ -135,13 +131,27 @@ def main() -> None:
 
     cv2.imwrite(str(run_dir / "00_original.png"), frame)
 
-    # Stage 1: RoI extraction
-    roi_bbox, roi_crop, estimated_distance = extract_roi(frame)
+    # Stage 1–4 via OCCDemodulator (exact parity with run_receiver.py)
+    result = OCCDemodulator(
+        roi_threshold=args.roi_threshold,
+        poly_degree=args.poly_degree,
+        eva_window=args.eva_window,
+        enable_detrending=not args.no_detrending,
+    ).demodulate(frame)
+
+    roi_bbox = result.roi_bbox
+    estimated_distance = result.estimated_dist_m
     roi_frame = draw_roi(frame, roi_bbox)
     cv2.imwrite(str(run_dir / "01_after_stage1_roi.png"), roi_frame)
 
+    roi_crop = None
     if roi_bbox is not None:
         x, y, w, h = roi_bbox
+        shrink_x = max(int(w * 0.20), 1)
+        xi = max(x + shrink_x, 0)
+        wi = max(w - 2 * shrink_x, 4)
+        xi = min(xi, frame.shape[1] - wi)
+        roi_crop = frame[y : min(y + max(h, 4), frame.shape[0]), xi : xi + wi]
         cv2.putText(roi_frame, f"Distance: {estimated_distance:.2f} m", (20, 60),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 255, 255), 2, cv2.LINE_AA)
         cv2.imwrite(str(run_dir / "01_after_stage1_roi_telemetry.png"), roi_frame)
@@ -158,19 +168,17 @@ def main() -> None:
         return
 
     # Stage 2: row waveform extraction
-    raw = extract_waveform(roi_crop, middle_frac=0.60)
+    raw = result.raw_1d_signal
     save_waveform_graph(run_dir / "02_after_stage2_raw_waveform.png",
                         raw, "Stage 2: 2D-to-1D Row Waveform")
 
     np.save(run_dir / "02_raw_waveform.npy", raw)
 
     # Stage 3: detrending and binarization
-    baseline, detrended, threshold, binary = baseline_and_binarize(
-        raw,
-        poly_degree=args.poly_degree,
-        eva_window=args.eva_window,
-        enable_detrending=not args.no_detrending,
-    )
+    baseline = result.baseline_curve
+    detrended = result.detrended_signal
+    threshold = result.threshold_curve
+    binary = np.array([int(ch) for ch in result.binary_stream], dtype=np.int8)
 
     save_processing_graphs(
         run_dir / "03_after_stage3_detrending_binarization.png",
@@ -185,14 +193,14 @@ def main() -> None:
     np.save(run_dir / "03_binary.npy", binary)
 
     # Stage 4: stripe width, preamble synchronization and decoding
-    status, node_id, node_id_bits, crc_bits, crc_valid, stripe_px, preamble_offset, packet_bits = decode_packet(
-        frame,
-        raw,
-        detrended,
-        binary,
-        estimated_distance,
-        roi_bbox=roi_bbox,
-    )
+    status = result.status
+    node_id = result.node_id
+    node_id_bits = result.node_id_bits
+    crc_bits = result.crc_bits
+    crc_valid = result.crc_valid
+    stripe_px = result.stripe_width_px
+    preamble_offset = result.preamble_offset
+    packet_bits = result.packet_bits
 
     decode_figure = run_dir / "04_after_stage4_decoded.png"
     fig, ax = plt.subplots(figsize=(12, 5), dpi=160)
@@ -200,11 +208,11 @@ def main() -> None:
     if preamble_offset >= 0:
         ax.axvspan(preamble_offset, preamble_offset + 8 * max(stripe_px, 1),
                    color="#3fb950", alpha=0.18, label="Preamble region")
+        ax.legend(loc="upper right")
     ax.set_title("Stage 4: Stripe Width, Preamble Synchronization and Packet Sampling")
     ax.set_xlabel("Binary stream index")
     ax.set_ylabel("Bit")
     ax.set_yticks([0, 1])
-    ax.legend(loc="upper right")
     ax.grid(True, alpha=0.3)
 
     summary = (
@@ -222,13 +230,6 @@ def main() -> None:
     fig.tight_layout()
     fig.savefig(decode_figure)
     plt.close(fig)
-
-    result = OCCDemodulator(
-        roi_threshold=args.roi_threshold,
-        poly_degree=args.poly_degree,
-        eva_window=args.eva_window,
-        enable_detrending=not args.no_detrending,
-    ).demodulate(frame)
 
     save_json(run_dir / "demodulation_result.json", {
         "input_image": str(image_path),

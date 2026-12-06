@@ -49,13 +49,8 @@ def extract_waveform(roi_crop: np.ndarray, middle_frac: float = 0.60) -> np.ndar
 
     band = roi_gray[:, x0:x1].astype(np.float32)
 
-    # Cross-row horizontal average
+    # Cross-row horizontal average preserves vertical stripe transitions (e.g. 2.5 px/bit)
+    # while suppressing sensor shot noise via spatial averaging across middle columns.
     raw_profile = band.mean(axis=1)
 
-    # Light 1D Gaussian smoothing (kernel=3) to suppress sensor shot noise
-    if len(raw_profile) >= 3:
-        smoothed = cv2.GaussianBlur(raw_profile.reshape(-1, 1), (1, 3), 0).flatten()
-    else:
-        smoothed = raw_profile
-
-    return smoothed.astype(np.float32)
+    return raw_profile.astype(np.float32)

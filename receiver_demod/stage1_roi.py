@@ -64,13 +64,19 @@ def extract_roi(
     best_bbox: Optional[Tuple[int, int, int, int]] = None
     min_center_dist: float = 1e9
 
+    # Light 3x3 Gaussian blur on detection copy only to suppress pixel shot noise
+    blurred = cv2.GaussianBlur(search_gray, (3, 3), 0)
+    kernel_open = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+    kernel_close = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 35))
+
     # Try decreasing brightness thresholds to locate LED at any distance (3m to 18m)
     for thresh in [40, 30, 25, 20]:
-        _, mask = cv2.threshold(search_gray, thresh, 255, cv2.THRESH_BINARY)
+        _, mask = cv2.threshold(blurred, thresh, 255, cv2.THRESH_BINARY)
 
+        # Suppress isolated noise spikes before merging dark OOK stripes
+        opened = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel_open)
         # Vertical morphological closing: merges horizontal dark stripes into a solid blob
-        kernel_close = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 35))
-        closed = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel_close)
+        closed = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, kernel_close)
 
         contours, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         if not contours:

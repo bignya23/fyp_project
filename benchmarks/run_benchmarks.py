@@ -298,8 +298,8 @@ def main() -> None:
     # 1. Sweep A
     sweep_a = run_sweep_a(sim, demod, distances, frames_per_point=n_frames, noise_level=10.0, target_node=105)
 
-    # 2. Sweep B
-    sweep_b = run_sweep_b(sim, noise_levels, distance_m=8.0, frames_per_point=n_frames, target_node=105)
+    # 2. Sweep B (at 4.0m where LED >= 75px holds a full 20-bit packet at 2.5 px/bit)
+    sweep_b = run_sweep_b(sim, noise_levels, distance_m=4.0, frames_per_point=n_frames, target_node=105)
 
     # 3. Sweep C
     sweep_c = run_sweep_c(sim, demod, num_frames=n_headlights)

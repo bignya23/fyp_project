@@ -1,50 +1,74 @@
 {
   "input_image": "/home/hirock/Desktop/FYP/codes/output/frame_node100_dist10.0m_noise5.0_phase0px_seed42.png",
-  "status": "LOCKED",
-  "node_id": 105,
-  "node_id_bits": "01101001",
-  "received_crc_bits": "1110",
-  "crc_valid": true,
-  "packet_bits": "10101010011010011110",
-  "preamble_offset": 0,
-  "stripe_width_px": 3.5,
-  "estimated_distance_m": 18.75,
+  "status": "OUT_OF_RANGE",
+  "node_id": null,
+  "node_id_bits": "",
+  "received_crc_bits": "",
+  "crc_valid": false,
+  "packet_bits": "",
+  "preamble_offset": -1,
+  "stripe_width_px": 2.5,
+  "estimated_distance_m": 14.285714285714286,
   "roi_bbox": [
-    945,
-    528,
-    31,
-    16
+    947,
+    532,
+    27,
+    21
   ],
   "roi_size": {
-    "width": 19,
-    "height": 16
+    "width": 17,
+    "height": 21
   },
-  "latency_ms": 32.53797400248004,
-  "binary_stream": "1000000001111100",
+  "latency_ms": 8.657458998641232,
+  "binary_stream": "011000001110011100111",
   "run_length_segments": [
     {
       "start": 0,
       "end": 0,
       "length": 1,
-      "value": 1
+      "value": 0
     },
     {
       "start": 1,
-      "end": 8,
-      "length": 8,
-      "value": 0
-    },
-    {
-      "start": 9,
-      "end": 13,
-      "length": 5,
+      "end": 2,
+      "length": 2,
       "value": 1
     },
     {
-      "start": 14,
-      "end": 15,
+      "start": 3,
+      "end": 7,
+      "length": 5,
+      "value": 0
+    },
+    {
+      "start": 8,
+      "end": 10,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 11,
+      "end": 12,
       "length": 2,
       "value": 0
+    },
+    {
+      "start": 13,
+      "end": 15,
+      "length": 3,
+      "value": 1
+    },
+    {
+      "start": 16,
+      "end": 17,
+      "length": 2,
+      "value": 0
+    },
+    {
+      "start": 18,
+      "end": 20,
+      "length": 3,
+      "value": 1
     }
   ],
   "settings": {

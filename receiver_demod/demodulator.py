@@ -48,7 +48,7 @@ class DemodResult:
     detrended_signal : raw_1d_signal - baseline_curve
     threshold_curve  : EVA adaptive threshold applied to detrended_signal
     binary_stream    : Binary string of recovered bits
-    status           : "LOCKED" | "CRC_ERROR" | "REJECTED (NO PREAMBLE)" | "NO_ROI"
+    status           : "LOCKED" | "CRC_ERROR" | "OUT_OF_RANGE" | "REJECTED (NO PREAMBLE)" | "NO_ROI"
     node_id          : Decoded integer node ID, or None
     node_id_bits     : 8-bit binary string of node_id, or ""
     crc_bits         : Received 4-bit CRC string, or ""

@@ -69,14 +69,14 @@ DATASET_SPEC = [
     dict(filename="node105_10m_clean.png",
          node_id=105, distance_m=10.0, noise_level=5.0,  phase_shift_px=0,
          unmodulated_mode=False, seed=42,
-         description="Clean medium-range frame, Node 105 @ 10m. LED ~30px diameter.",
-         valid_packet=True),
+         description="Out-of-range medium frame, Node 105 @ 10m. LED ~30px (< 50px packet width); must reject.",
+         valid_packet=False),
 
     dict(filename="node105_18m_clean.png",
          node_id=105, distance_m=18.0, noise_level=5.0,  phase_shift_px=0,
          unmodulated_mode=False, seed=42,
-         description="Clean far-range frame, Node 105 @ 18m. LED ~16px diameter.",
-         valid_packet=True),
+         description="Out-of-range far frame, Node 105 @ 18m. LED ~16.7px (< 50px packet width); must reject.",
+         valid_packet=False),
 
     # --- Clean close / medium / far: Node 208 ---
     dict(filename="node208_3m_clean.png",
@@ -88,14 +88,14 @@ DATASET_SPEC = [
     dict(filename="node208_10m_clean.png",
          node_id=208, distance_m=10.0, noise_level=5.0,  phase_shift_px=0,
          unmodulated_mode=False, seed=99,
-         description="Clean medium-range frame, Node 208 @ 10m.",
-         valid_packet=True),
+         description="Out-of-range medium frame, Node 208 @ 10m. LED ~30px (< 50px packet width); must reject.",
+         valid_packet=False),
 
     dict(filename="node208_18m_clean.png",
          node_id=208, distance_m=18.0, noise_level=5.0,  phase_shift_px=0,
          unmodulated_mode=False, seed=99,
-         description="Clean far-range frame, Node 208 @ 18m.",
-         valid_packet=True),
+         description="Out-of-range far frame, Node 208 @ 18m. LED ~16.7px (< 50px packet width); must reject.",
+         valid_packet=False),
 
     # --- High noise ---
     dict(filename="node105_5m_noise30.png",

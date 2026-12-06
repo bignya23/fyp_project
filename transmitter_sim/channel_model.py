@@ -54,9 +54,8 @@ OOK_HIGH: float = _LED["ook_high_state"]   # 1.0
 OOK_LOW: float = _LED["ook_low_state"]     # 0.1
 
 # Baseline pixels-per-bit at the protocol's nominal frequency
-# W_pixels = 1 / (2 * f_led * t_row)   — full cycle = 2 half-cycles (high + low)
 # Using symbol period: T_b = 1/f_led => px_per_bit = T_b / t_row_s
-BASELINE_PX_PER_BIT: float = 1.0 / (LED_FREQ_HZ * ROW_READOUT_US * 1e-6)  # = 8 rows
+BASELINE_PX_PER_BIT: float = 1.0 / (LED_FREQ_HZ * ROW_READOUT_US * 1e-6)  # = 2.5 rows
 
 
 # ---------------------------------------------------------------------------
@@ -138,7 +137,7 @@ class RollingShutterSimulator:
         Args:
             add_clutter: If True, add dim background tail-light / streetlamp blobs.
             pixels_per_bit: Override the number of pixel rows per OOK bit.
-                            Defaults to BASELINE_PX_PER_BIT (8) from protocol.
+                            Defaults to BASELINE_PX_PER_BIT (2.5) from protocol.
             led_centre: (cx, cy) pixel coordinate of LED centre.
                         Defaults to frame centre (960, 540).
         """

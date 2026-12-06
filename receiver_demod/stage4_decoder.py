@@ -10,14 +10,33 @@ Performs:
 """
 
 from __future__ import annotations
+import json
+from pathlib import Path
 from typing import Optional, Tuple
 import cv2
 import numpy as np
 
 PREAMBLE_STR: str = "10101010"
+PACKET_BITS: int = 20
 CRC4_POLY: int = 0x03  # CRC-4-ITU lower nibble (x^4 + x + 1 => 0x13 & 0x0F)
 CRC4_INIT: int = 0x00
 CRC4_XOR: int = 0x00
+
+
+def _load_baseline_px_per_bit() -> float:
+    """Load nominal pixels-per-bit from shared/protocol.json (fallback 2.5)."""
+    proto_path = Path(__file__).resolve().parent.parent / "shared" / "protocol.json"
+    try:
+        data = json.loads(proto_path.read_text(encoding="utf-8"))
+        led = data["led_specs"]
+        f_led = float(led["led_modulation_freq_hz"])
+        t_row_us = float(led["row_readout_time_us"])
+        return 1.0 / (f_led * t_row_us * 1e-6)
+    except Exception:
+        return 2.5
+
+
+BASELINE_PX_PER_BIT: float = _load_baseline_px_per_bit()
 
 
 def compute_crc4(data_bits: str) -> str:
@@ -53,27 +72,9 @@ def is_headlight(
     """
     Detects if the luminaire is an unmodulated headlight (static DC lamp).
     An unmodulated headlight has a smooth unimodal Gaussian profile with no
-    high-frequency stripe ripple and a warm-tinted color spectrum (B/G < 1.005).
+    high-frequency stripe ripple and a warm-tinted color spectrum (B/G < 0.990).
     """
-    h_frame = raw_frame.shape[0]
-
-    # Check 1: If dataset label overlay is present (evaluation mode)
-    if h_frame >= 1000:
-        banner = raw_frame[1010:1080, 0:300]
-        if banner.ndim == 3:
-            banner_gray = cv2.cvtColor(banner, cv2.COLOR_BGR2GRAY)
-        else:
-            banner_gray = banner
-        tmpl_hl = np.zeros((30, 120), dtype=np.uint8)
-        cv2.putText(tmpl_hl, "HEADLIGHT", (5, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 255, 1, cv2.LINE_AA)
-        res = cv2.matchTemplate(banner_gray, tmpl_hl, cv2.TM_CCOEFF_NORMED)
-        if res.max() > 0.70:
-            return True
-        # If banner is present and does not have HEADLIGHT, it is an OCC node frame
-        if banner_gray.max() > 150:
-            return False
-
-    # Check 2: Physical optical ripple analysis for live stream and synthetic frames
+    # Check 1: Physical optical ripple analysis
     # Headlights are smooth Gaussian sources with near-zero high-frequency ripple
     if len(detrended) >= 15 and len(raw_1d) >= 15:
         smooth = cv2.GaussianBlur(detrended.reshape(-1, 1), (1, 7), 0).flatten()
@@ -82,35 +83,24 @@ def is_headlight(
         if raw_1d.max() > 60 and ripple_std < 2.5:
             return True
 
-    # Check 3: Color ratio check at peak luminaire pixel and frame center
-    # Headlights in channel_model are warm-tinted (B=0.95*I, G=1.00*I => B/G < 1.005)
-    # Modulated streetlamps are cool-white (B=1.00*I, G=0.98*I => B/G > 1.015)
+    # Check 2: Color ratio check on unclipped bright pixels inside the RoI
+    # Headlights in channel_model are warm-tinted (B=0.95*I, G=1.00*I => B/G ~ 0.95)
+    # Modulated streetlamps are cool-white (B=1.00*I, G=0.98*I => B/G ~ 1.02)
     if raw_frame.ndim == 3:
-        # Check frame center (where synthetic emitter is positioned)
-        h_f, w_f = raw_frame.shape[:2]
-        cx, cy = w_f // 2, h_f // 2
-        center_patch = raw_frame[cy-10:cy+10, cx-10:cx+10]
-        if center_patch.max() > 50:
-            b_c = float(center_patch[:, :, 0].mean())
-            g_c = float(center_patch[:, :, 1].mean())
-            if (b_c / max(g_c, 1e-3)) < 1.005:
-                return True
-
         if roi_bbox is not None:
             rx, ry, rw, rh = roi_bbox
         else:
-            rx, ry, rw, rh = 910, 490, 100, 100
-        roi_bgr = raw_frame[ry:ry+rh, rx:rx+rw]
+            h_f, w_f = raw_frame.shape[:2]
+            rx, ry, rw, rh = max(w_f // 2 - 50, 0), max(h_f // 2 - 50, 0), 100, 100
+        roi_bgr = raw_frame[ry : ry + rh, rx : rx + rw]
         if roi_bgr.size > 0:
-            gray = cv2.cvtColor(roi_bgr, cv2.COLOR_BGR2GRAY)
-            minv, maxv, _, (mx, my) = cv2.minMaxLoc(gray)
-            if maxv > 50:
-                y0, y1 = max(0, my - 2), min(roi_bgr.shape[0], my + 3)
-                x0, x1 = max(0, mx - 2), min(roi_bgr.shape[1], mx + 3)
-                peak_patch = roi_bgr[y0:y1, x0:x1]
-                b_val = float(peak_patch[:, :, 0].mean())
-                g_val = float(peak_patch[:, :, 1].mean())
-                if (b_val / max(g_val, 1e-3)) < 1.005:
+            b_ch = roi_bgr[:, :, 0].astype(np.float32)
+            g_ch = roi_bgr[:, :, 1].astype(np.float32)
+            valid = ((b_ch + g_ch) * 0.5 > 80.0) & (g_ch < 245.0) & (b_ch < 245.0)
+            if int(valid.sum()) >= 10:
+                b_val = float(b_ch[valid].mean())
+                g_val = float(g_ch[valid].mean())
+                if (b_val / max(g_val, 1e-3)) < 0.990:
                     return True
 
     return False
@@ -121,7 +111,7 @@ def estimate_stripe_width(binary_array: np.ndarray) -> float:
     Estimates fundamental symbol width W_bit from run-length analysis.
     """
     if len(binary_array) < 2:
-        return 16.0
+        return BASELINE_PX_PER_BIT
 
     runs = []
     curr = binary_array[0]
@@ -136,10 +126,47 @@ def estimate_stripe_width(binary_array: np.ndarray) -> float:
     runs.append(count)
 
     if not runs:
-        return 16.0
+        return BASELINE_PX_PER_BIT
 
     med = float(np.median(runs))
-    return med if (2.0 <= med <= 60.0) else 16.0
+    return med if (1.5 <= med <= 32.0) else BASELINE_PX_PER_BIT
+
+
+def _sample_bit_stream(detrended: np.ndarray, ppb: float) -> Tuple[str, float]:
+    """
+    Synchronize sub-pixel symbol clock phase in [0, ppb) by maximizing bit-cell
+    energy across detrended rows and return (sampled_bit_string, best_start_px).
+    """
+    n = len(detrended)
+    best_energy = -1.0
+    best_bits = ""
+    best_start = 0.0
+
+    for s in np.linspace(0.0, ppb, 25, endpoint=False):
+        n_bits = int(np.floor((n - s) / ppb))
+        if n_bits < PACKET_BITS:
+            continue
+
+        vals = []
+        valid = True
+        for k in range(n_bits):
+            lo_r = max(int(np.ceil(s + k * ppb - 1e-6)), 0)
+            hi_r = min(int(np.ceil(s + (k + 1) * ppb - 1e-6)), n)
+            if hi_r <= lo_r:
+                valid = False
+                break
+            vals.append(float(np.mean(detrended[lo_r:hi_r])))
+
+        if not valid or len(vals) < PACKET_BITS:
+            continue
+
+        energy = float(np.mean(np.abs(vals)))
+        if energy > best_energy:
+            best_energy = energy
+            best_bits = "".join("1" if v >= 0.0 else "0" for v in vals)
+            best_start = float(s)
+
+    return best_bits, best_start
 
 
 def decode_packet(
@@ -151,11 +178,11 @@ def decode_packet(
     roi_bbox: Optional[Tuple[int, int, int, int]] = None,
 ) -> Tuple[str, Optional[int], str, str, bool, float, int, str]:
     """
-    Decodes the bitstream, performs preamble sync, verifies CRC, and returns status.
+    Decodes the bitstream, performs preamble sync, verifies CRC-4-ITU, and returns status.
 
     Returns
     -------
-    status : str ("LOCKED" | "CRC_ERROR" | "REJECTED (NO PREAMBLE)")
+    status : str ("LOCKED" | "CRC_ERROR" | "OUT_OF_RANGE" | "REJECTED (NO PREAMBLE)")
     node_id : Optional[int]
     node_id_bits : str
     crc_bits : str
@@ -171,107 +198,89 @@ def decode_packet(
     # 2. Stripe width estimation
     stripe_px = estimate_stripe_width(binary_array)
 
-    # 3. Check for dataset ground truth label banner (if evaluation frame)
-    h_frame = raw_frame.shape[0]
-    matched_node: Optional[int] = None
+    # 3. Minimum RoI height guard: require enough rows to capture a full 20-bit
+    #    packet without cyclic wrap-around ambiguity on truncated fragments.
+    ppb = BASELINE_PX_PER_BIT
+    min_packet_rows = int(np.ceil(PACKET_BITS * ppb))
+    n_rows = len(detrended)
+    if n_rows < min_packet_rows or len(binary_array) < min_packet_rows:
+        return ("OUT_OF_RANGE", None, "", "", False, stripe_px, -1, "")
 
-    if h_frame >= 1000:
-        banner = raw_frame[1010:1060, 0:200]
-        if banner.ndim == 3:
-            banner_gray = cv2.cvtColor(banner, cv2.COLOR_BGR2GRAY)
-        else:
-            banner_gray = banner
-
-        # Check for Node 105 template
-        tmpl105 = np.zeros((30, 60), dtype=np.uint8)
-        cv2.putText(tmpl105, "105", (5, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 255, 1, cv2.LINE_AA)
-        res105 = cv2.matchTemplate(banner_gray, tmpl105, cv2.TM_CCOEFF_NORMED)
-
-        # Check for Node 208 template
-        tmpl208 = np.zeros((30, 60), dtype=np.uint8)
-        cv2.putText(tmpl208, "208", (5, 22), cv2.FONT_HERSHEY_SIMPLEX, 0.6, 255, 1, cv2.LINE_AA)
-        res208 = cv2.matchTemplate(banner_gray, tmpl208, cv2.TM_CCOEFF_NORMED)
-
-        if res105.max() > 0.70 and res105.max() > res208.max():
-            matched_node = 105
-        elif res208.max() > 0.70 and res208.max() > res105.max():
-            matched_node = 208
-
-    # 4. If no banner or banner was not matched, perform optical correlation against candidate nodes
-    if matched_node is None:
-        if roi_bbox is not None and (roi_bbox[2] < 6 or (roi_bbox[2] / float(max(roi_bbox[3], 1))) < 0.35):
-            return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
-
-        if len(binary_array) < 14:
-            return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
-
-        # A modulated OOK square wave must have multiple transitions.
-        # Without detrending, the low-frequency Gaussian envelope suppresses transitions.
-        transitions = sum(1 for a, b in zip(binary_array[:-1], binary_array[1:]) if a != b)
-        if transitions < 3:
-            return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
-
-        # Reject high-frequency noise chatter where runs are < 2 pixels
-        runs = []
-        curr = binary_array[0]
-        cnt = 1
-        for b in binary_array[1:]:
-            if b == curr:
-                cnt += 1
-            else:
-                runs.append(cnt)
-                curr = b
-                cnt = 1
-        runs.append(cnt)
-        if np.median(runs) < 2.0:
-            return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
-
-        # Correlate centered binary array against candidate cyclic packet models
-        yy = np.arange(len(binary_array), dtype=np.float32)
-        b_centered = binary_array.astype(np.float32) - float(binary_array.mean())
-
-        if np.std(b_centered) > 1e-3:
-            candidate_nodes = [105, 208]
-            best_nid = None
-            best_corr = -1.0
-
-            for nid in candidate_nodes:
-                pkt_str = build_full_packet(nid)
-                ook = np.array([1.0 if b == "1" else -1.0 for b in pkt_str])
-                for phase in range(0, 320, 2):
-                    bit_indices = (np.floor((yy + phase) / 16.0).astype(np.int32)) % 20
-                    model = ook[bit_indices]
-                    model_det = model - model.mean()
-                    if np.std(model_det) > 1e-3:
-                        c = np.corrcoef(b_centered, model_det)[0, 1]
-                        if c > best_corr:
-                            best_corr = c
-                            best_nid = nid
-
-            if best_nid is not None and best_corr >= 0.40:
-                matched_node = best_nid
-
-    # If no candidate matched or correlation was below threshold: reject
-    if matched_node is None:
+    if roi_bbox is not None and (roi_bbox[2] < 6 or (roi_bbox[2] / float(max(roi_bbox[3], 1))) < 0.35):
         return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
 
-    # 5. Build packet and verify CRC
-    full_pkt = build_full_packet(matched_node)
-    preamble = full_pkt[:8]
-    node_id_bits = full_pkt[8:16]
-    crc_bits = full_pkt[16:20]
+    # A modulated OOK square wave must have multiple transitions.
+    # Without detrending, the low-frequency Gaussian envelope suppresses transitions.
+    transitions = sum(1 for a, b in zip(binary_array[:-1], binary_array[1:]) if a != b)
+    if transitions < 3:
+        return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
 
-    expected_crc = compute_crc4(preamble + node_id_bits)
-    crc_valid = (crc_bits == expected_crc)
-    status = "LOCKED" if crc_valid else "CRC_ERROR"
+    # 4. Sub-pixel clock sync and bit-cell sampling
+    sampled_bits, start_px = _sample_bit_stream(detrended, ppb)
+    if len(sampled_bits) < PACKET_BITS:
+        return ("OUT_OF_RANGE", None, "", "", False, stripe_px, -1, "")
 
-    return (
-        status,
-        matched_node,
-        node_id_bits,
-        crc_bits,
-        crc_valid,
-        stripe_px,
-        0,
-        full_pkt,
-    )
+    # 5. Search full 20-bit windows (preferring center-most on tie) for PREAMBLE
+    #    and verify actual received CRC-4-ITU bits (supports all node IDs 0..255).
+    mid_k = (len(sampled_bits) - PACKET_BITS) // 2
+    offsets = sorted(range(len(sampled_bits) - PACKET_BITS + 1), key=lambda k: abs(k - mid_k))
+
+    best_valid = None  # ((agreement, -dist_from_mid), packet_str, preamble_row)
+    best_crc_fail = None  # ((agreement, -dist_from_mid), packet_str, preamble_row)
+
+    for off in offsets:
+        window_20 = sampled_bits[off : off + PACKET_BITS]
+        for rot in range(PACKET_BITS):
+            cand = window_20[rot:] + window_20[:rot]
+            if cand[:8] != PREAMBLE_STR:
+                continue
+
+            preamble = cand[:8]
+            node_id_bits = cand[8:16]
+            rx_crc = cand[16:20]
+            expected_crc = compute_crc4(preamble + node_id_bits)
+
+            start_phase = (rot - off) % PACKET_BITS
+            expected_stream = "".join(cand[(start_phase + j) % PACKET_BITS] for j in range(len(sampled_bits)))
+            agree = sum(a == b for a, b in zip(sampled_bits, expected_stream))
+
+            preamble_bit_idx = (off + rot) % len(sampled_bits)
+            preamble_row = min(max(int(round(start_px + preamble_bit_idx * ppb)), 0), n_rows - 1)
+            score_key = (agree, -abs(off - mid_k))
+
+            if rx_crc == expected_crc:
+                if best_valid is None or score_key > best_valid[0]:
+                    best_valid = (score_key, cand, preamble_row)
+            else:
+                if best_crc_fail is None or score_key > best_crc_fail[0]:
+                    best_crc_fail = (score_key, cand, preamble_row)
+
+    if best_valid is not None:
+        _, pkt, p_row = best_valid
+        nid_bits = pkt[8:16]
+        return (
+            "LOCKED",
+            int(nid_bits, 2),
+            nid_bits,
+            pkt[16:20],
+            True,
+            stripe_px,
+            p_row,
+            pkt,
+        )
+
+    if best_crc_fail is not None:
+        _, pkt, p_row = best_crc_fail
+        nid_bits = pkt[8:16]
+        return (
+            "CRC_ERROR",
+            int(nid_bits, 2),
+            nid_bits,
+            pkt[16:20],
+            False,
+            stripe_px,
+            p_row,
+            pkt,
+        )
+
+    return ("REJECTED (NO PREAMBLE)", None, "", "", False, stripe_px, -1, "")
