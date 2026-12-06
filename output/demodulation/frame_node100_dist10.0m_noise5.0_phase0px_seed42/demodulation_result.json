@@ -1,0 +1,55 @@
+{
+  "input_image": "/home/hirock/Desktop/FYP/codes/output/frame_node100_dist10.0m_noise5.0_phase0px_seed42.png",
+  "status": "LOCKED",
+  "node_id": 105,
+  "node_id_bits": "01101001",
+  "received_crc_bits": "1110",
+  "crc_valid": true,
+  "packet_bits": "10101010011010011110",
+  "preamble_offset": 0,
+  "stripe_width_px": 3.5,
+  "estimated_distance_m": 18.75,
+  "roi_bbox": [
+    945,
+    528,
+    31,
+    16
+  ],
+  "roi_size": {
+    "width": 19,
+    "height": 16
+  },
+  "latency_ms": 32.53797400248004,
+  "binary_stream": "1000000001111100",
+  "run_length_segments": [
+    {
+      "start": 0,
+      "end": 0,
+      "length": 1,
+      "value": 1
+    },
+    {
+      "start": 1,
+      "end": 8,
+      "length": 8,
+      "value": 0
+    },
+    {
+      "start": 9,
+      "end": 13,
+      "length": 5,
+      "value": 1
+    },
+    {
+      "start": 14,
+      "end": 15,
+      "length": 2,
+      "value": 0
+    }
+  ],
+  "settings": {
+    "poly_degree": 2,
+    "eva_window": 20,
+    "detrending": true
+  }
+}
