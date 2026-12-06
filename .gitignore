@@ -68,3 +68,6 @@ docs/_build/
 docs/*.aux
 docs/*.toc
 docs/*.out
+
+
+output/
