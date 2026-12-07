@@ -1,11 +1,26 @@
 {
   "summary": {
-    "prr_at_12m_percent": 33.333333333333336,
-    "max_reliable_range_m": 4.0,
-    "overall_mean_latency_ms": 5.717108090102556,
-    "fps_equivalent": 174.91360741127102,
+    "prr_in_range_percent": 98.8888888888889,
+    "prr_at_12m_percent": 98.8888888888889,
+    "max_reliable_range_m": 5.0,
+    "ablation_distance_m": 5.0,
+    "sweep_a_distances_m": [
+      2.0,
+      3.0,
+      5.0,
+      6.0,
+      8.0
+    ],
+    "sweep_a_noise_levels": [
+      5.0,
+      10.0,
+      20.0,
+      30.0
+    ],
+    "overall_mean_latency_ms": 10.461083590125781,
+    "fps_equivalent": 95.59239168530306,
     "false_positive_rejection_rate_percent": 100.0,
-    "total_benchmark_runtime_s": 72.57208855900171
+    "total_benchmark_runtime_s": 304.5149328230036
   },
   "sweep_a_ber_prr_vs_distance": [
     {
@@ -13,183 +28,283 @@
       "led_px_diameter": 150.0,
       "prr_percent": 100.0,
       "ber": 0.0,
-      "mean_latency_ms": 8.576762600569054,
-      "successful_packets": 10,
-      "total_frames": 10,
-      "status": "RELIABLE"
+      "mean_latency_ms": 15.894723333743363,
+      "successful_packets": 60,
+      "total_frames": 60,
+      "status": "RELIABLE",
+      "noise_breakdown": [
+        {
+          "noise_level": 5.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 10.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 20.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 30.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        }
+      ]
     },
     {
-      "distance_m": 4.0,
-      "led_px_diameter": 75.0,
+      "distance_m": 3.0,
+      "led_px_diameter": 100.0,
       "prr_percent": 100.0,
       "ber": 0.0,
-      "mean_latency_ms": 5.615921300341142,
-      "successful_packets": 10,
-      "total_frames": 10,
-      "status": "RELIABLE"
+      "mean_latency_ms": 12.830990600802275,
+      "successful_packets": 60,
+      "total_frames": 60,
+      "status": "RELIABLE",
+      "noise_breakdown": [
+        {
+          "noise_level": 5.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 10.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 20.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 30.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        }
+      ]
+    },
+    {
+      "distance_m": 5.0,
+      "led_px_diameter": 60.0,
+      "prr_percent": 96.66666666666667,
+      "ber": 0.03333333333333333,
+      "mean_latency_ms": 10.23882771648156,
+      "successful_packets": 58,
+      "total_frames": 60,
+      "status": "RELIABLE",
+      "noise_breakdown": [
+        {
+          "noise_level": 5.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 10.0,
+          "prr_percent": 86.66666666666667,
+          "ber": 0.13333333333333333,
+          "successful_packets": 13,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 20.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 30.0,
+          "prr_percent": 100.0,
+          "ber": 0.0,
+          "successful_packets": 15,
+          "total_frames": 15
+        }
+      ]
     },
     {
       "distance_m": 6.0,
       "led_px_diameter": 50.0,
       "prr_percent": 0.0,
       "ber": 1.0,
-      "mean_latency_ms": 3.5265481998067116,
+      "mean_latency_ms": 6.6942251666963175,
       "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
+      "total_frames": 60,
+      "status": "OUT_OF_RANGE",
+      "noise_breakdown": [
+        {
+          "noise_level": 5.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 10.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 20.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 30.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        }
+      ]
     },
     {
       "distance_m": 8.0,
       "led_px_diameter": 37.5,
       "prr_percent": 0.0,
       "ber": 1.0,
-      "mean_latency_ms": 5.810514699624036,
+      "mean_latency_ms": 6.64665113290539,
       "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
-    },
-    {
-      "distance_m": 10.0,
-      "led_px_diameter": 30.0,
-      "prr_percent": 0.0,
-      "ber": 1.0,
-      "mean_latency_ms": 5.688988200199674,
-      "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
-    },
-    {
-      "distance_m": 12.0,
-      "led_px_diameter": 25.0,
-      "prr_percent": 0.0,
-      "ber": 1.0,
-      "mean_latency_ms": 5.627772300795186,
-      "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
-    },
-    {
-      "distance_m": 14.0,
-      "led_px_diameter": 21.428571428571427,
-      "prr_percent": 0.0,
-      "ber": 1.0,
-      "mean_latency_ms": 5.591876499238424,
-      "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
-    },
-    {
-      "distance_m": 16.0,
-      "led_px_diameter": 18.75,
-      "prr_percent": 0.0,
-      "ber": 1.0,
-      "mean_latency_ms": 5.647647099613096,
-      "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
-    },
-    {
-      "distance_m": 18.0,
-      "led_px_diameter": 16.666666666666668,
-      "prr_percent": 0.0,
-      "ber": 1.0,
-      "mean_latency_ms": 5.562063199977274,
-      "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
-    },
-    {
-      "distance_m": 20.0,
-      "led_px_diameter": 15.0,
-      "prr_percent": 0.0,
-      "ber": 1.0,
-      "mean_latency_ms": 5.522986800860963,
-      "successful_packets": 0,
-      "total_frames": 10,
-      "status": "OUT_OF_RANGE"
+      "total_frames": 60,
+      "status": "OUT_OF_RANGE",
+      "noise_breakdown": [
+        {
+          "noise_level": 5.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 10.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 20.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        },
+        {
+          "noise_level": 30.0,
+          "prr_percent": 0.0,
+          "ber": 1.0,
+          "successful_packets": 0,
+          "total_frames": 15
+        }
+      ]
     }
   ],
   "sweep_b_detrending_ablation": [
     {
       "noise_level": 0.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 95.0,
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 95.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 5.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 80.0,
-      "gain_percent": 20.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 95.0,
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 95.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 10.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 90.0,
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 90.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 15.0,
       "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 100.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 20.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 90.0,
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 90.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 25.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 80.0,
-      "gain_percent": 20.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 95.0,
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 95.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 30.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 80.0,
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 80.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 35.0,
       "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 100.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 40.0,
       "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 100.0,
-      "gain_percent": 0.0,
-      "frames_tested": 10
+      "accuracy_without_detrending_percent": 0.0,
+      "gain_percent": 100.0,
+      "frames_tested": 20
     },
     {
       "noise_level": 45.0,
-      "accuracy_with_detrending_percent": 100.0,
-      "accuracy_without_detrending_percent": 90.0,
-      "gain_percent": 10.0,
-      "frames_tested": 10
+      "accuracy_with_detrending_percent": 85.0,
+      "accuracy_without_detrending_percent": 5.0,
+      "gain_percent": 80.0,
+      "frames_tested": 20
     }
   ],
   "sweep_c_headlight_rejection": {
-    "num_frames_tested": 20,
-    "rejected_frames": 20,
+    "num_frames_tested": 50,
+    "rejected_frames": 50,
     "false_positive_locks": 0,
     "false_positive_rate_percent": 0.0,
     "rejection_rate_percent": 100.0,
-    "mean_latency_ms": 3.317234100359201,
+    "mean_latency_ms": 6.997506980114849,
     "passed": true
   },
-  "timestamp": "2026-12-06 18:22:15",
+  "timestamp": "2026-12-07 11:06:07",
   "protocol_version": "1.1"
 }

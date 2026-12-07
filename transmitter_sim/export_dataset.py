@@ -59,63 +59,76 @@ DOCS_ASSETS_DIR.mkdir(parents=True, exist_ok=True)
 #   filename, node_id, distance_m, noise_level, phase_shift_px,
 #   unmodulated_mode, description, valid_packet
 DATASET_SPEC = [
-    # --- Clean close / medium / far: Node 105 ---
+    # --- 3 m (LED ~100 px) ---
     dict(filename="node105_3m_clean.png",
-         node_id=105, distance_m=3.0,  noise_level=5.0,  phase_shift_px=0,
+         node_id=105, distance_m=3.0, noise_level=5.0, phase_shift_px=0,
          unmodulated_mode=False, seed=42,
-         description="Clean close-range frame, Node 105 @ 3m. LED ~100px diameter.",
+         description="Clean close-range frame, Node 105 @ 3m, noise=5, phase=0px. LED ~100px.",
          valid_packet=True),
 
-    dict(filename="node105_10m_clean.png",
-         node_id=105, distance_m=10.0, noise_level=5.0,  phase_shift_px=0,
-         unmodulated_mode=False, seed=42,
-         description="Out-of-range medium frame, Node 105 @ 10m. LED ~30px (< 50px packet width); must reject.",
-         valid_packet=False),
-
-    dict(filename="node105_18m_clean.png",
-         node_id=105, distance_m=18.0, noise_level=5.0,  phase_shift_px=0,
-         unmodulated_mode=False, seed=42,
-         description="Out-of-range far frame, Node 105 @ 18m. LED ~16.7px (< 50px packet width); must reject.",
-         valid_packet=False),
-
-    # --- Clean close / medium / far: Node 208 ---
-    dict(filename="node208_3m_clean.png",
-         node_id=208, distance_m=3.0,  noise_level=5.0,  phase_shift_px=0,
+    dict(filename="node208_3m_noise15_phase35.png",
+         node_id=208, distance_m=3.0, noise_level=15.0, phase_shift_px=35,
          unmodulated_mode=False, seed=99,
-         description="Clean close-range frame, Node 208 @ 3m.",
+         description="Moderate-noise phase-shifted frame, Node 208 @ 3m, noise=15, phase=35px.",
          valid_packet=True),
 
-    dict(filename="node208_10m_clean.png",
-         node_id=208, distance_m=10.0, noise_level=5.0,  phase_shift_px=0,
-         unmodulated_mode=False, seed=99,
-         description="Out-of-range medium frame, Node 208 @ 10m. LED ~30px (< 50px packet width); must reject.",
-         valid_packet=False),
+    # --- 4 m (LED ~75 px) ---
+    dict(filename="node100_4m_noise10_phase17.png",
+         node_id=100, distance_m=4.0, noise_level=10.0, phase_shift_px=17,
+         unmodulated_mode=False, seed=42,
+         description="Medium-range frame, Node 100 @ 4m, noise=10, phase=17px. LED ~75px.",
+         valid_packet=True),
 
-    dict(filename="node208_18m_clean.png",
-         node_id=208, distance_m=18.0, noise_level=5.0,  phase_shift_px=0,
+    dict(filename="node208_4m_noise20_phase60.png",
+         node_id=208, distance_m=4.0, noise_level=20.0, phase_shift_px=60,
          unmodulated_mode=False, seed=99,
-         description="Out-of-range far frame, Node 208 @ 18m. LED ~16.7px (< 50px packet width); must reject.",
-         valid_packet=False),
+         description="Noisy phase-shifted frame, Node 208 @ 4m, noise=20, phase=60px. LED ~75px.",
+         valid_packet=True),
 
-    # --- High noise ---
+    # --- 5 m (LED ~60 px) ---
     dict(filename="node105_5m_noise30.png",
-         node_id=105, distance_m=5.0,  noise_level=30.0, phase_shift_px=0,
+         node_id=105, distance_m=5.0, noise_level=30.0, phase_shift_px=0,
          unmodulated_mode=False, seed=7,
-         description="High-noise frame, Node 105 @ 5m, sigma=30. Tests demodulator SNR robustness.",
+         description="High-noise frame, Node 105 @ 5m, sigma=30, phase=0px. Tests demodulator SNR robustness.",
          valid_packet=True),
 
-    # --- Phase-shifted (async frame start) ---
     dict(filename="node105_5m_phase80.png",
-         node_id=105, distance_m=5.0,  noise_level=8.0,  phase_shift_px=80,
+         node_id=105, distance_m=5.0, noise_level=8.0, phase_shift_px=80,
          unmodulated_mode=False, seed=7,
-         description="Phase-shifted frame, Node 105 @ 5m, phase=80px. Simulates async frame start.",
+         description="Phase-shifted frame, Node 105 @ 5m, noise=8, phase=80px. Simulates async frame start.",
          valid_packet=True),
 
-    # --- Unmodulated headlight (false-positive rejection test) ---
+    # --- 6 m (LED ~50 px, outer Gaussian clipped < 50 px RoI) ---
+    dict(filename="node105_6m_noise5_phase25.png",
+         node_id=105, distance_m=6.0, noise_level=5.0, phase_shift_px=25,
+         unmodulated_mode=False, seed=42,
+         description="Boundary/out-of-range frame, Node 105 @ 6m, noise=5, phase=25px. RoI < 50px; must reject.",
+         valid_packet=False),
+
+    dict(filename="node208_6m_noise15_phase90.png",
+         node_id=208, distance_m=6.0, noise_level=15.0, phase_shift_px=90,
+         unmodulated_mode=False, seed=99,
+         description="Boundary/out-of-range frame, Node 208 @ 6m, noise=15, phase=90px. RoI < 50px; must reject.",
+         valid_packet=False),
+
+    # --- 8 m (LED ~37.5 px, out of range for 50 px packet) ---
+    dict(filename="node105_8m_noise10_phase40.png",
+         node_id=105, distance_m=8.0, noise_level=10.0, phase_shift_px=40,
+         unmodulated_mode=False, seed=42,
+         description="Out-of-range frame, Node 105 @ 8m, noise=10, phase=40px. LED ~37.5px (< 50px); must reject.",
+         valid_packet=False),
+
+    dict(filename="node208_8m_noise25_phase115.png",
+         node_id=208, distance_m=8.0, noise_level=25.0, phase_shift_px=115,
+         unmodulated_mode=False, seed=99,
+         description="Out-of-range noisy frame, Node 208 @ 8m, noise=25, phase=115px. LED ~37.5px (< 50px); must reject.",
+         valid_packet=False),
+
+    # --- Unmodulated headlight (false-positive rejection test @ 6 m) ---
     dict(filename="unmodulated_headlight.png",
-         node_id=0,   distance_m=6.0,  noise_level=8.0,  phase_shift_px=0,
-         unmodulated_mode=True,  seed=7,
-         description="Unmodulated headlight / streetlamp. No OCC stripes. valid_packet=False.",
+         node_id=0, distance_m=6.0, noise_level=8.0, phase_shift_px=0,
+         unmodulated_mode=True, seed=7,
+         description="Unmodulated headlight / streetlamp @ 6m. No OCC stripes. valid_packet=False.",
          valid_packet=False),
 ]
 
