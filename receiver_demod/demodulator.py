@@ -24,12 +24,12 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Optional, Tuple
+from typing import List, Optional, Tuple
 
 import cv2
 import numpy as np
 
-from receiver_demod.stage1_roi import extract_roi
+from receiver_demod.stage1_roi import extract_roi_candidates
 from receiver_demod.stage2_waveform import extract_waveform
 from receiver_demod.stage3_binarize import baseline_and_binarize
 from receiver_demod.stage4_decoder import decode_packet, compute_crc4, PREAMBLE_STR
@@ -75,6 +75,8 @@ class DemodResult:
     stripe_width_px  : float = 0.0
     estimated_dist_m : float = 0.0
     packet_bits      : str = ""
+    candidates_tried : int = 0
+    candidate_bboxes : List[Tuple[int, int, int, int]] = field(default_factory=list)
 
 
 class OCCDemodulator:
@@ -94,25 +96,15 @@ class OCCDemodulator:
         self.eva_window = eva_window
         self.enable_detrending = enable_detrending
 
-    def demodulate(self, frame: np.ndarray) -> DemodResult:
-        """
-        Processes one BGR or Grayscale frame through the 4-stage demodulation pipeline.
-        """
-        t_start = time.perf_counter()
+    def _demodulate_candidate(
+        self,
+        frame: np.ndarray,
+        roi_bbox: Tuple[int, int, int, int],
+        roi_crop: np.ndarray,
+        dist_m: float,
+    ) -> DemodResult:
+        """Run Stages 2–4 on a single candidate RoI crop."""
         result = DemodResult()
-
-        if frame is None or frame.size == 0:
-            result.status = "NO_ROI"
-            result.latency_ms = (time.perf_counter() - t_start) * 1000.0
-            return result
-
-        # --- Stage 1: RoI Extraction & Transmitter Localization ---
-        roi_bbox, roi_crop, dist_m = extract_roi(frame)
-        if roi_bbox is None or roi_crop is None or roi_crop.size == 0:
-            result.status = "NO_ROI"
-            result.latency_ms = (time.perf_counter() - t_start) * 1000.0
-            return result
-
         result.roi_bbox = roi_bbox
         result.estimated_dist_m = dist_m
 
@@ -152,6 +144,54 @@ class OCCDemodulator:
         result.stripe_width_px = stripe_px
         result.preamble_offset = p_offset
         result.packet_bits = pkt_bits
-
-        result.latency_ms = (time.perf_counter() - t_start) * 1000.0
         return result
+
+    def demodulate(self, frame: np.ndarray) -> DemodResult:
+        """
+        Processes one BGR or Grayscale frame through the 4-stage demodulation pipeline.
+        Iterates over candidate light sources until a matching preamble (LOCKED) is found.
+        """
+        t_start = time.perf_counter()
+
+        if frame is None or frame.size == 0:
+            result = DemodResult(status="NO_ROI")
+            result.latency_ms = (time.perf_counter() - t_start) * 1000.0
+            return result
+
+        # --- Stage 1: RoI Extraction & Transmitter Localization (all candidate lights) ---
+        candidates = extract_roi_candidates(frame)
+        if not candidates:
+            result = DemodResult(status="NO_ROI")
+            result.latency_ms = (time.perf_counter() - t_start) * 1000.0
+            return result
+
+        all_bboxes = [bbox for bbox, _, _ in candidates]
+        first_result: Optional[DemodResult] = None
+        crc_error_result: Optional[DemodResult] = None
+
+        for idx, (roi_bbox, roi_crop, dist_m) in enumerate(candidates, start=1):
+            if roi_crop is None or roi_crop.size == 0:
+                continue
+
+            cand_result = self._demodulate_candidate(frame, roi_bbox, roi_crop, dist_m)
+            if first_result is None:
+                first_result = cand_result
+
+            # Stop as soon as a light source locks with valid preamble + CRC
+            if cand_result.status == "LOCKED":
+                cand_result.candidates_tried = idx
+                cand_result.candidate_bboxes = all_bboxes
+                cand_result.latency_ms = (time.perf_counter() - t_start) * 1000.0
+                return cand_result
+
+            # Keep first CRC_ERROR (preamble found, CRC failed) as fallback if none LOCKED
+            if cand_result.status == "CRC_ERROR" and crc_error_result is None:
+                crc_error_result = cand_result
+
+        final_result = crc_error_result if crc_error_result is not None else first_result
+        if final_result is None:
+            final_result = DemodResult(status="NO_ROI")
+        final_result.candidates_tried = len(candidates)
+        final_result.candidate_bboxes = all_bboxes
+        final_result.latency_ms = (time.perf_counter() - t_start) * 1000.0
+        return final_result

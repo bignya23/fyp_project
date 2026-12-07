@@ -14,7 +14,7 @@ Modules:
 """
 
 from receiver_demod.demodulator import OCCDemodulator, DemodResult
-from receiver_demod.stage1_roi import extract_roi
+from receiver_demod.stage1_roi import extract_roi, extract_roi_candidates
 from receiver_demod.stage2_waveform import extract_waveform
 from receiver_demod.stage3_binarize import baseline_and_binarize
 from receiver_demod.stage4_decoder import decode_packet, compute_crc4, build_full_packet
@@ -24,6 +24,7 @@ __all__ = [
     "OCCDemodulator",
     "DemodResult",
     "extract_roi",
+    "extract_roi_candidates",
     "extract_waveform",
     "baseline_and_binarize",
     "decode_packet",

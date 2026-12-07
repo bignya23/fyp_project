@@ -1,0 +1,61 @@
+{
+  "input_image": "/home/hirock/Desktop/FYP/codes/output/multi_light/multi_light_001.png",
+  "status": "REJECTED (NO PREAMBLE)",
+  "node_id": null,
+  "node_id_bits": "",
+  "received_crc_bits": "",
+  "crc_valid": false,
+  "packet_bits": "",
+  "preamble_offset": -1,
+  "stripe_width_px": 0.0,
+  "estimated_distance_m": 2.7522935779816513,
+  "roi_bbox": [
+    1234,
+    444,
+    109,
+    109
+  ],
+  "roi_size": {
+    "width": 67,
+    "height": 109
+  },
+  "latency_ms": 16.96867799910251,
+  "binary_stream": "1111111110000000000000000000000000000011111111111111111111111111111111100000000000000000000000000000011111111",
+  "run_length_segments": [
+    {
+      "start": 0,
+      "end": 8,
+      "length": 9,
+      "value": 1
+    },
+    {
+      "start": 9,
+      "end": 37,
+      "length": 29,
+      "value": 0
+    },
+    {
+      "start": 38,
+      "end": 70,
+      "length": 33,
+      "value": 1
+    },
+    {
+      "start": 71,
+      "end": 100,
+      "length": 30,
+      "value": 0
+    },
+    {
+      "start": 101,
+      "end": 108,
+      "length": 8,
+      "value": 1
+    }
+  ],
+  "settings": {
+    "poly_degree": 2,
+    "eva_window": 20,
+    "detrending": true
+  }
+}

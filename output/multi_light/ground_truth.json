@@ -1,0 +1,56 @@
+{
+  "frames": [
+    {
+      "filename": "multi_light_001.png",
+      "seed": 42,
+      "noise_level_sigma": 5.0,
+      "num_lights": 4,
+      "lights": [
+        {
+          "cx": 854,
+          "cy": 162,
+          "distance_m": 4.22,
+          "node_id": 0,
+          "phase_shift_px": 0,
+          "unmodulated": true,
+          "led_px_diameter": 71.09,
+          "packet_bits": "N/A",
+          "pixels_per_bit": 2.5
+        },
+        {
+          "cx": 1288,
+          "cy": 498,
+          "distance_m": 2.69,
+          "node_id": 0,
+          "phase_shift_px": 0,
+          "unmodulated": true,
+          "led_px_diameter": 111.52,
+          "packet_bits": "N/A",
+          "pixels_per_bit": 2.5
+        },
+        {
+          "cx": 1779,
+          "cy": 645,
+          "distance_m": 4.02,
+          "node_id": 0,
+          "phase_shift_px": 0,
+          "unmodulated": true,
+          "led_px_diameter": 74.63,
+          "packet_bits": "N/A",
+          "pixels_per_bit": 2.5
+        },
+        {
+          "cx": 1437,
+          "cy": 720,
+          "distance_m": 2.76,
+          "node_id": 100,
+          "phase_shift_px": 54,
+          "unmodulated": false,
+          "led_px_diameter": 108.7,
+          "packet_bits": "10101010011001001010",
+          "pixels_per_bit": 2.5
+        }
+      ]
+    }
+  ]
+}
