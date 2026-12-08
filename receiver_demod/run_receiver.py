@@ -19,6 +19,7 @@ Usage
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -41,6 +42,25 @@ from receiver_demod.hud_display import build_hud
 # IPC path (from protocol.json)
 # ---------------------------------------------------------------------------
 LIVE_FRAME_PATH = _REPO_ROOT / "shared" / "live_stream" / "latest_frame.png"
+RX_STATUS_PATH = _REPO_ROOT / "shared" / "live_stream" / "rx_status.json"
+
+
+def _atomic_write_rx_status(result) -> None:
+    """Publish demodulator telemetry atomically for Screen 3 (run_topview.py)."""
+    try:
+        RX_STATUS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = RX_STATUS_PATH.with_suffix(".tmp.json")
+        payload = {
+            "status": str(result.status),
+            "node_id": int(result.node_id) if result.node_id is not None else None,
+            "crc_valid": bool(result.crc_valid),
+            "estimated_dist_m": float(result.estimated_dist_m),
+            "latency_ms": float(result.latency_ms),
+        }
+        tmp_path.write_text(json.dumps(payload), encoding="utf-8")
+        os.replace(str(tmp_path), str(RX_STATUS_PATH))
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -125,6 +145,7 @@ def run_live(demod: OCCDemodulator, hud_w: int, hud_h: int) -> None:
 
         last_mtime = mtime
         result = demod.demodulate(frame)
+        _atomic_write_rx_status(result)
         fps    = fps_counter.tick()
         hud    = build_hud(frame, result, fps=fps, hud_w=hud_w, hud_h=hud_h)
 

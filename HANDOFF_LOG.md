@@ -252,3 +252,17 @@ All agents and contributors must append entries here chronologically upon finish
   - Phase 2 implementation is 100% complete across Part 1 (`/transmitter_sim`), Part 2 (`/receiver_demod`), and Part 3 (`/benchmarks` + `/docs/assets/`).
   - All test assets, CSV logs, JSON metrics, and 300 DPI figures exist in `docs/assets/` and `benchmarks/`.
   - Ready for final Phase 2 sign-off and coordinator review.
+
+---
+
+## [2026-12-08 16:15 IST] — Smart-City Moving Car & Multi-Headlight OCC Simulation
+- **Author:** `@sim-agent` / `@cv-demod-agent`
+- **Actions Completed:**
+  - Created [`transmitter_sim/city_scene.py`](transmitter_sim/city_scene.py) (`SmartCitySimulator`): 3D-to-2D pinhole projection of a night-time urban road corridor with 8 wrapping modulated OCC streetlights (cycling `[105, 208, 42, 177]`, independent asynchronous `phase_shift_px`), multiple oncoming cars with warm-tinted unmodulated headlights, distant red tail-lights, poles, and horizon silhouettes.
+  - Created [`transmitter_sim/run_city_sim.py`](transmitter_sim/run_city_sim.py): Interactive trackbar GUI (`Speed`, `Noise`, `Oncoming Cars`, `Pause`), atomic IPC streaming to `shared/live_stream/latest_frame.png`, and `--headless` / `--export-video` MP4 export support.
+  - Enhanced [`receiver_demod/hud_display.py`](receiver_demod/hud_display.py): Q1 now renders secondary detected light candidates (e.g., rejected oncoming headlights) as yellow `IGN/HL` boxes alongside the green `LOCKED ID:<id>` streetlight box; Q4 displays `LIGHTS SCANNED` count without label overlap.
+- **Verification:**
+  - Ran 90-frame moving-car simulation (`speed=4.0 m/s`, `oncoming=3` cars = 6 headlights) through `OCCDemodulator`: **33 locked frames**, all **4 unique streetlight Node IDs `[42, 105, 177, 208]`** decoded accurately, **0 false-positive locks** on oncoming headlights/tail-lights, **6.10 ms** mean demodulation latency.
+  - Added Screen 3 (3D Bird's-Eye Top-View Map): [`transmitter_sim/topview_renderer.py`](transmitter_sim/topview_renderer.py) + [`transmitter_sim/run_topview.py`](transmitter_sim/run_topview.py), synchronized in real time via `shared/live_stream/city_state.json` and `shared/live_stream/rx_status.json` (or `--with-topview` in `run_city_sim.py`).
+  - Exported preview assets: `docs/assets/smart_city_demo.mp4`, `docs/assets/smart_city_hud_preview.png`, `docs/assets/smart_city_topview_demo.mp4`, `docs/assets/smart_city_topview_preview.png`.
+  - Ran `python3 benchmarks/run_benchmarks.py --fast` regression check: **98.3% PRR** ($d \le 5\text{ m}$), **100.0% headlight rejection**, **3.52 ms** mean latency.

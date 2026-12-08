@@ -61,17 +61,39 @@ pip install -r requirements.txt
 ### 2. Command 1: The Live Split-Screen Demo
 Open two terminal windows to run the interactive real-time IPC demonstration:
 
+#### Option A: Smart-City Moving Car & Multi-Headlight 3-Screen Demo (Recommended)
+Open three terminals for the full synchronized 3-screen experience:
 ```bash
-# Terminal 1 — Start the Interactive Transmitter Simulator:
+# Terminal 1 (Screen 1) — 3D Moving-Car Smart-City Simulator (Camera View):
+python3 transmitter_sim/run_city_sim.py
+# (Or pass --with-topview to open Screen 1 + Screen 3 together from one terminal)
+```
+*(Simulates a car driving through a smart-city street with multiple modulated OCC streetlights `[105, 208, 42, 177]` and multiple oncoming unmodulated car headlights, streaming atomic frames to `shared/live_stream/latest_frame.png` and 3D world state to `shared/live_stream/city_state.json`)*
+
+```bash
+# Terminal 3 (Screen 3) — Live 3D Bird's-Eye Top-View Smart-City Map:
+python3 transmitter_sim/run_topview.py
+```
+*(Displays the real-time 3D top-down view of the moving car, oncoming headlight beams, 3D streetlamp poles, camera FOV cone, and green `<=6m` OCC lock zone)*
+
+```bash
+# Optional — Export headless presentation videos (MP4):
+python3 transmitter_sim/run_city_sim.py --headless --duration 6 --oncoming 3 --export-video docs/assets/smart_city_demo.mp4
+python3 transmitter_sim/run_topview.py --standalone --headless --duration 6 --export-video docs/assets/smart_city_topview_demo.mp4
+```
+
+#### Option B: Single-Lamp Interactive Trackbar Simulator
+```bash
+# Terminal 1 — Start the Single-Lamp Interactive Transmitter Simulator:
 python3 transmitter_sim/run_sim.py
 ```
 *(Provides 5 interactive OpenCV trackbars: Node ID [0–255], Distance [2m–20m], Noise Level, Phase Shift, and Headlight Mode, streaming atomic frames to `shared/live_stream/latest_frame.png`)*
 
 ```bash
-# Terminal 2 — Start the Real-Time 4-Quadrant Visual Demodulator HUD:
+# Terminal 2 (works with either Option A or B) — Start the Real-Time 4-Quadrant Visual Demodulator HUD:
 python3 receiver_demod/run_receiver.py --mode live
 ```
-*(Watches the IPC stream with atomic read retry and renders the 4-quadrant dashboard: (1) Camera feed + color-coded RoI bbox + FPS, (2) Zoomed RoI stripes + scanlines, (3) Live 1D waveform & binarization graph, (4) Telemetry stats)*
+*(Watches the IPC stream with atomic read retry and renders the 4-quadrant dashboard: (1) Camera feed + green locked RoI / yellow rejected headlight boxes + FPS, (2) Zoomed RoI stripes + scanlines, (3) Live 1D waveform & binarization graph, (4) Telemetry stats)*
 
 ---
 
@@ -112,9 +134,9 @@ python3 receiver_demod/run_receiver.py --mode image --path shared/sample_frames/
 |:---|:---|:---|
 | **Frame Resolution** | 1920 × 1080 px | Full HD BGR rolling-shutter CMOS sensor |
 | **Row Readout Time ($t_{\text{row}}$)** | 25.0 µs | Sensor row exposure integration period |
-| **LED Modulation Frequency ($f_{\text{LED}}$)** | 2500 Hz | High-frequency OOK (imperceptible to human eye) |
-| **Symbol Period ($T_b$)** | 400.0 µs | $1 / f_{\text{LED}}$ nominal bit period |
-| **Nominal Stripe Height ($W_{\text{bit}}$)** | 16.0 rows / bit | $W = 1 / (f_{\text{LED}} \cdot t_{\text{row}}) = 1 / (2500 \cdot 25\mu\text{s}) = 16$ px |
+| **LED Modulation Frequency ($f_{\text{LED}}$)** | 16000 Hz | High-frequency OOK (imperceptible to human eye) |
+| **Symbol Period ($T_b$)** | 62.5 µs | $1 / f_{\text{LED}}$ nominal bit period |
+| **Nominal Stripe Height ($W_{\text{bit}}$)** | 2.5 rows / bit | $W = 1 / (f_{\text{LED}} \cdot t_{\text{row}}) = 1 / (16000 \cdot 25\mu\text{s}) = 2.5$ px |
 | **Packet Structure** | 20 bits | `Preamble [8b]` + `Node ID [8b]` + `CRC-4 [4b]` |
 | **Preamble Pattern** | `10101010` (0xAA) | Alternating synchronization square wave |
 | **CRC Polynomial** | CRC-4-ITU (`0x13`) | $x^4 + x + 1$ over $[Preamble + Node ID]$ |

@@ -23,6 +23,7 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+output/
 
 # C++ build artifacts
 receiver_demod/build/

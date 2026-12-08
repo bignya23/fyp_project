@@ -115,19 +115,39 @@ def _build_q1(
 ) -> np.ndarray:
     q = cv2.resize(frame_bgr, (pw, ph), interpolation=cv2.INTER_AREA)
 
-    # Scale bounding box to thumbnail size
+    # Scale bounding boxes to thumbnail size
+    fh, fw = frame_bgr.shape[:2]
+    sx = pw / fw
+    sy = ph / fh
+
+    # Draw secondary / rejected candidate lights (e.g., oncoming headlights)
+    for cand_bbox in result.candidate_bboxes:
+        if result.roi_bbox is not None and cand_bbox == result.roi_bbox:
+            continue
+        cx_b, cy_b, cw_b, ch_b = cand_bbox
+        bx = int(cx_b * sx)
+        by = int(cy_b * sy)
+        bw = max(int(cw_b * sx), 2)
+        bh = max(int(ch_b * sy), 2)
+        cv2.rectangle(q, (bx, by), (bx + bw, by + bh), COL_REJECT, 1)
+        if bw >= 8 and bh >= 8:
+            cv2.putText(q, "IGN/HL", (bx, max(by - 4, 10)),
+                        FONT, 0.34, COL_REJECT, 1, cv2.LINE_AA)
+
     if result.roi_bbox is not None:
-        fh, fw = frame_bgr.shape[:2]
         x, y, w, h = result.roi_bbox
-        sx = pw / fw
-        sy = ph / fh
-        bx  = int(x * sx)
-        by  = int(y * sy)
-        bw  = max(int(w * sx), 2)
-        bh  = max(int(h * sy), 2)
+        bx = int(x * sx)
+        by = int(y * sy)
+        bw = max(int(w * sx), 2)
+        bh = max(int(h * sy), 2)
         col = _status_color(result.status)
         cv2.rectangle(q, (bx, by), (bx + bw, by + bh), col, THICK_2)
-        cv2.putText(q, result.status, (bx, max(by - 6, 10)),
+        label = (
+            f"LOCKED ID:{result.node_id}"
+            if result.status == "LOCKED" and result.node_id is not None
+            else result.status
+        )
+        cv2.putText(q, label, (bx, max(by - 6, 12)),
                     FONT, FONT_SMALL, col, THICK_1, cv2.LINE_AA)
 
     # Latency & FPS overlay
@@ -285,22 +305,24 @@ def _build_q4(result: DemodResult, pw: int, ph: int) -> np.ndarray:
         ("PACKET (20b)",     result.packet_bits[:20] or "—",             COL_YELLOW),
         ("STRIPE  px/bit",   f"{result.stripe_width_px:.1f} px",         COL_WHITE),
         ("EST. DISTANCE",    f"{result.estimated_dist_m:.2f} m",         COL_WHITE),
+        ("LIGHTS SCANNED",   f"{result.candidates_tried} / {len(result.candidate_bboxes)}"
+                              if result.candidate_bboxes else "0",         COL_CYAN),
         ("LATENCY",          f"{result.latency_ms:.2f} ms",              COL_WHITE),
     ]
 
-    y0 = 50
-    line_h = max((ph - y0 - 10) // len(rows), 20)
+    y0 = 44
+    line_h = max((ph - y0 - 24) // len(rows), 18)
 
     for i, (label, value, vcol) in enumerate(rows):
         y = y0 + i * line_h
-        if y + line_h > ph - 10:
+        if y + 16 > ph - 20:
             break
         # label
-        _text(panel, f"{label:<18}", (8, y + 14), FONT_SMALL, COL_GREY)
+        _text(panel, f"{label:<18}", (8, y + 13), FONT_SMALL, COL_GREY)
         # separator
         cv2.line(panel, (142, y + 2), (142, y + line_h - 2), COL_GREY, 1)
         # value
-        _text(panel, value, (148, y + 14), FONT_SMALL, vcol)
+        _text(panel, value, (148, y + 13), FONT_SMALL, vcol)
 
     _text(panel, "Q4: Telemetry", (8, ph - 8), FONT_SMALL, COL_GREY)
     return panel
